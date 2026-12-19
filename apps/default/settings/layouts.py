@@ -4,6 +4,11 @@ from type.colors import Colors
 
 from fastconfig import Wmconfig, Compatconfig
 
+# Temporary code, remapping a small number to increase the resolution around 1.0
+def power_map(x, k = 1):
+    d = x - 1.0
+    return 1.0 + (1.0 if d >= 0 else -1.0) * (abs(d) ** k)
+
 from singletons import Singletons
 class Layouts:
 
@@ -69,13 +74,13 @@ class Layouts:
             elif path == "customization":
                 ui.textLine("title0", "Mouse Cursor", 0, 0, attr = Colors.FXBold)
 
-                #set mouse trail length
+                # Set mouse trail length
                 ui.slider("TRAIL", self.trailider_update, 0, 0, 18, Wmconfig.wm.trailength)
                 ui.textLine("TRAitle", "Trail length", 0, 0)
 
                 ui.textLine("TRAILext", str(Wmconfig.wm.trailength), 0, 0)
 
-                #cursor color
+                # Cursor color
                 cursorColor = ()
                 if Colors.colorPosibility:
                     ui.textLine("CursorColorTitle", "Color", 0, 0)
@@ -93,7 +98,7 @@ class Layouts:
 
             elif path == "input":
 
-                #set mouse trail length
+                # Set mouse trail length
                 ui.slider("SPEED", self.mousepeed_update, 0, 0, 22, 11)
                 ui.textLine("title", "Mouse sensivity", 0, 0)
 
@@ -126,7 +131,7 @@ class Layouts:
     def clearState(self):
         self.ui.removeRecursive("list")
 
-    #UI events
+    # UI events
 
     def FPSlider_update(self, name, val):
         FPSlider = (val + 1) * 5
@@ -137,7 +142,6 @@ class Layouts:
         Loghandler.Log(f"FPS changed to {FPSlider}")
 
     def TICKlider_update(self, name, val):
-
         if val < 4:
             self.TickSlider = val + 1
         else:
@@ -157,9 +161,10 @@ class Layouts:
     def mousepeed_update(self, name, val):
         realval = round(float(1.0 + (val - 11) * 0.2), 1)
         if val < 11:
-            realval = round(float(val / 13) + 0.04, 2)
-        self.ui.setText("Lext", str(realval), type = "txts")
-        Wmconfig.setMouseSensivity(realval)
+            realval = float(val / 13) + 0.04
+        mapped_val = round(power_map(realval, 1.6), 2)
+        self.ui.setText("Lext", str(mapped_val), type = "txts")
+        Wmconfig.setMouseSensivity(mapped_val)
 
     def set_cursor_color(self, name, button, device_id):
         val = int(name[-1])
