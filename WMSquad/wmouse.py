@@ -386,22 +386,18 @@ class WmMouse:
                         node.drag(dev_id, btn, ctr.endDragEvent, my, mx)
                         self.drag_on_node = None
                     elif btn == 0 and self.moving_node:
+                        if self.move_type == 0 and ctr.mouse_y == 0 and ctr.mouse_x < self.screen_width - 5:
+                            if not self.moving_node.is_maximized:
+                                self.moving_node.toggle_maximize()
+
                         self.moving_node = None
+                        self.move_type = -1
 
     
                 # Scroll
                 if ctr.mouse_wheel != 0:
                     if win_hover:
                         node.scroll(id, ctr.mouse_wheel)
-
-
-        if handler[0] == -1:
-            if self.moving_node and self.move_type == 0 and ctr.mouse_y == 0 and ctr.mouse_x < self.screen_width - 5:
-                if not self.moving_node.is_maximized:
-                    self.moving_node.toggle_maximize()
-            self.moving_node = False
-            self.move_type = -1
-
 
         if focus_changed:
             node_id = wm.order.index(self.focus)

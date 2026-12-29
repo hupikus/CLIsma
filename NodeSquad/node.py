@@ -459,7 +459,8 @@ class Node:
 
 	def toggle_maximize(self):
 		if self.closing: return
-		if self.is_maximized:
+		self.is_maximized = not self.is_maximized
+		if not self.is_maximized:
 			self.height, self.width, self.from_y, self.from_x = self.oldsize
 		else:
 			self.oldsize = (self.height, self.width, self.from_y, self.from_x)
@@ -471,7 +472,6 @@ class Node:
 		self.to_y = self.from_y + self.height - 1
 		self.to_x = self.from_x + self.width - 1
 
-		self.is_maximized = not self.is_maximized
 		self.win.resize(self.height, self.width)
 
 
